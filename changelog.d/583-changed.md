@@ -1,0 +1,1 @@
+- **[PR #583]** Bump symfony/http-kernel to 7.4.25.
