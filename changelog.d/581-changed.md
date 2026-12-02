@@ -1,0 +1,1 @@
+- **[PR #581]** Bump http-proxy-middleware to 2.0.12.
