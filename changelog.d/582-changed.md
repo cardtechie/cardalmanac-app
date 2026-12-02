@@ -1,0 +1,1 @@
+- **[PR #582]** Bump symfony/routing to 7.4.24.
