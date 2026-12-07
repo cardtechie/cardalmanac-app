@@ -243,13 +243,16 @@ Automatic branch creation based on issue labels:
 
 ## Environment Variables
 
-### Required
+### Required: one Trading Card API credential
 
-- `TRADINGCARDAPI_API_KEY`: portal-issued read-only API key (`tc_live_...`), the preferred credential
-- `TRADINGCARDAPI_CLIENT_ID`, `TRADINGCARDAPI_CLIENT_SECRET`: OAuth client credentials. The app uses them only while
-  `TRADINGCARDAPI_API_KEY` is unset (#524), but the full stack's `admin` service always needs them for write operations,
-  because portal API keys are read-only. Provision the pair even when a key is set. The deploy passes all three; the
-  container logs the auth mode in use at start (`Trading Card API auth mode: ...`)
+The app needs one of these two, and uses the key when both are set (#524). The deploy passes all three variables, and
+the container logs the mode in use at start (`Trading Card API auth mode: ...`).
+
+- `TRADINGCARDAPI_API_KEY`: portal-issued read-only API key (`tc_live_...`). Preferred, but optional until the
+  repository secret is added.
+- `TRADINGCARDAPI_CLIENT_ID`, `TRADINGCARDAPI_CLIENT_SECRET`: OAuth client credentials, used while
+  `TRADINGCARDAPI_API_KEY` is unset. Production relies on them until the key secret exists. The full stack's `admin`
+  service always needs its own pair, because it writes to the API and portal keys are read-only.
 
 ### Optional
 
