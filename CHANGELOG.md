@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.41] - 2026-12-07
+
+### Changed
+
+- **[Issue #524]** Prefer a portal-issued API key for catalog reads, falling back to OAuth client credentials while the key is unset.
+    - Set the `TRADINGCARDAPI_API_KEY` repository secret to switch production to the key; until then the deploy keeps using `TRADINGCARDAPI_CLIENT_ID` and `TRADINGCARDAPI_CLIENT_SECRET`, and the container log names the mode in use.
+
 ## [0.2.40] - 2026-11-23
 
 ### Changed
@@ -191,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated postcss from 8.4.31 to 8.4.47 (security fix)
 - Resolved 12 npm security vulnerabilities including 3 critical and 1 high severity
 
-[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.40...HEAD
+[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.41...HEAD
+[0.2.41]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.40...0.2.41
 [0.2.40]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.39...0.2.40
 [0.2.39]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.38...0.2.39
 [0.2.38]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.37...0.2.38
