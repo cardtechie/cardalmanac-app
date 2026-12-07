@@ -126,15 +126,18 @@ A zero delta has **two possible readings**, and they are not interchangeable:
 
 1. **Nothing consumed** — this app reads no gated entity, which is what the
    static inventory above predicts.
-2. **Nothing gated** — this app's credential
-   (`TRADINGCARDAPI_API_KEY`, a read-only portal key) belongs to a portal
-   account whose permissions or account policy let it see draft content, so the
+2. **Nothing gated** — this app's credential can see draft content, so the
    gate never applied to these requests in the first place.
 
-Confirm which one you are looking at **before** the "after" run, by asking the
-API operator which portal account issued this app's key and what that
-account's draft-visibility policy is. OAuth scopes do not apply to an API key. Reading (2) as (1) would
-retire the task while leaving the risk in place.
+Confirm which one you are looking at **before** the "after" run. First run
+`php artisan tradingcardapi:auth-mode` in the app container: the app prefers a
+portal API key (`TRADINGCARDAPI_API_KEY`) and falls back to OAuth client
+credentials while the key is unset (#524), so the answer depends on which one is
+live. For `api_key`, ask the API operator which portal account issued the key
+and what that account's draft-visibility policy is; OAuth scopes do not apply to
+an API key. For `oauth2`, ask which scopes the client
+(`TRADINGCARDAPI_CLIENT_ID`) holds. Reading (2) as (1) would retire the task
+while leaving the risk in place.
 
 ## Do not close #437 on the "before" capture alone
 

@@ -1,2 +1,2 @@
-- **[Issue #524]** Authenticate catalog reads with a portal-issued API key instead of OAuth client credentials.
-    - Deploy needs the `TRADINGCARDAPI_API_KEY` repository secret; the app no longer reads `TRADINGCARDAPI_CLIENT_ID` or `TRADINGCARDAPI_CLIENT_SECRET` (only the full-stack `admin` service still does).
+- **[Issue #524]** Prefer a portal-issued API key for catalog reads, falling back to OAuth client credentials while the key is unset.
+    - Set the `TRADINGCARDAPI_API_KEY` repository secret to switch production to the key; until then the deploy keeps using `TRADINGCARDAPI_CLIENT_ID` and `TRADINGCARDAPI_CLIENT_SECRET`, and the container log names the mode in use.

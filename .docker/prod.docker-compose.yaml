@@ -21,7 +21,12 @@ services:
       NODE_ENV: production
       PHP_OPCACHE_ENABLE: 1
       TRADINGCARDAPI_URL: https://api.tradingcardapi.com
-      TRADINGCARDAPI_API_KEY: "${TRADINGCARDAPI_API_KEY:?TRADINGCARDAPI_API_KEY must be supplied via cardalmanac.env}"
+      # The API key is preferred; when it is empty the app falls back to the
+      # OAuth client credentials (#524). None is required here, so a deploy
+      # without the key secret still starts and reads the catalog over OAuth.
+      TRADINGCARDAPI_API_KEY: "${TRADINGCARDAPI_API_KEY:-}"
+      TRADINGCARDAPI_CLIENT_ID: "${TRADINGCARDAPI_CLIENT_ID:-}"
+      TRADINGCARDAPI_CLIENT_SECRET: "${TRADINGCARDAPI_CLIENT_SECRET:-}"
     working_dir: /var/www/app
     volumes:
       - /var/www/cardalmanac.com/storage:/var/www/app/storage:delegated

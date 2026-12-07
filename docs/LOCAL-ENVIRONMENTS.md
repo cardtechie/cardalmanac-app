@@ -4,17 +4,20 @@ This document describes setup and different local development environments avail
 
 ## Initial Setup
 
-To setup the Card Almanac to work with the Trading Card API, create a `.env` file with the following variables set:
+To setup the Card Almanac to work with the Trading Card API, create a `.env` file with the following variables set.
+Real credentials belong only in this untracked `.env`. Never put them in `.env.local`: that file is tracked and
+published, and CI's secret scan fails on a credential there (#463).
 
 ```dotenv
 # Trading Card API Configuration
-# A read-only portal API key. A tc_test_ key suits local runs.
+# Preferred: a read-only portal API key. A tc_test_ key suits local runs.
 TRADINGCARDAPI_API_KEY=<your portal API key>
 
-# Full stack only: the admin service writes to the API, so it keeps OAuth
-# client credentials (portal keys are read-only).
-TRADINGCARDAPI_CLIENT_ID=<admin client ID>
-TRADINGCARDAPI_CLIENT_SECRET=<admin client secret>
+# OAuth client credentials. The app falls back to these when
+# TRADINGCARDAPI_API_KEY is blank (#524), and the full stack's admin service
+# always needs them, because it writes to the API and portal keys are read-only.
+TRADINGCARDAPI_CLIENT_ID=<client ID>
+TRADINGCARDAPI_CLIENT_SECRET=<client secret>
 
 # Brevo (formerly SendinBlue) Integration (for the newsletter signup).
 # Deliberately not MIX_-prefixed: Laravel Mix inlines every MIX_* variable
@@ -254,12 +257,15 @@ The OAuth client ID / secret pair (since replaced by `TRADINGCARDAPI_API_KEY`) f
 committed in that compose file was a fixture for the API's `ClientTokenSeeder`,
 which refuses to run unless `APP_ENV=testing` — no automated path could insert
 it into a production database. The literals themselves were replaced with
-environment substitutions in #430. Card Almanac itself now reads a single
-`TRADINGCARDAPI_API_KEY` from the developer's `.env`, as **Initial Setup** above
-describes. The `make up` / `upd` / `up-full` / `upd-full` targets fall back to
-`.env.local` when no `.env` is present, so either file can supply the key. (The
-full stack's `admin` service still reads its own OAuth client ID and secret,
-because it writes to the API and portal keys are read-only.)
+environment substitutions in #430. Card Almanac now prefers
+`TRADINGCARDAPI_API_KEY` and falls back to the OAuth client ID and secret while
+the key is blank, all read from the developer's untracked `.env`, as **Initial
+Setup** above describes. The `make up` / `upd` / `up-full` / `upd-full` targets
+fall back to `.env.local` when no `.env` is present, but that file is tracked
+and holds repository defaults only, so with no `.env` the app runs with no API
+credential. Never add the key or the client pair to `.env.local`. (The full
+stack's `admin` service always reads the OAuth client ID and secret, because it
+writes to the API and portal keys are read-only.)
 
 ## Port Reference
 
@@ -394,18 +400,19 @@ To change a `MAIL_*` value, edit your root `.env` -- not the compose file. See
 The full set of variables `.env.example` groups and documents, alongside their
 requirement level:
 
-| Variable(s)                                                                                                     | Required?    | Notes                                                                                            |
-| --------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
-| `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`                                                        | Required     | See [Application Keys](#application-keys) for `APP_KEY`                                          |
-| `LOG_CHANNEL`, `LOG_DEPRECATIONS_CHANNEL`, `LOG_LEVEL`                                                          | Required     |                                                                                                  |
-| `DB_*`                                                                                                          | Required     |                                                                                                  |
-| `BROADCAST_DRIVER`, `CACHE_DRIVER`, `FILESYSTEM_DISK`, `QUEUE_CONNECTION`, `SESSION_DRIVER`, `SESSION_LIFETIME` | Required     | Driver selection, not credentials                                                                |
-| `TRADINGCARDAPI_URL`, `TRADINGCARDAPI_API_KEY`                                                                  | **Required** | No card data / API auth without these                                                            |
-| `TRADINGCARDAPI_SSL_VERIFY`                                                                                     | Required     | `true` unless pointed at a local self-signed API instance                                        |
-| `MIX_APP_URL`                                                                                                   | **Required** | Inlined at build time; a missing value silently breaks nav links (renders `undefined/app`, etc.) |
-| `MAIL_*`, `MAILGUN_DOMAIN`, `MAILGUN_SECRET`                                                                    | Optional     | See [Local Mail](#local-mail)                                                                    |
-| `BREVO_API_KEY`                                                                                                 | Optional     | Newsletter double opt-in; never MIX\_-prefix (#426)                                              |
-| `PRODUCT_CTA_API_ENABLED`, `PRODUCT_CTA_API_URL`                                                                | Optional     |                                                                                                  |
+| Variable(s)                                                                                                     | Required?    | Notes                                                                                             |
+| --------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------- |
+| `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`                                                        | Required     | See [Application Keys](#application-keys) for `APP_KEY`                                           |
+| `LOG_CHANNEL`, `LOG_DEPRECATIONS_CHANNEL`, `LOG_LEVEL`                                                          | Required     |                                                                                                   |
+| `DB_*`                                                                                                          | Required     |                                                                                                   |
+| `BROADCAST_DRIVER`, `CACHE_DRIVER`, `FILESYSTEM_DISK`, `QUEUE_CONNECTION`, `SESSION_DRIVER`, `SESSION_LIFETIME` | Required     | Driver selection, not credentials                                                                 |
+| `TRADINGCARDAPI_URL`, `TRADINGCARDAPI_API_KEY`                                                                  | **Required** | No card data without a credential: the key, or the client pair below while the key is blank       |
+| `TRADINGCARDAPI_CLIENT_ID`, `TRADINGCARDAPI_CLIENT_SECRET`                                                      | Fallback     | OAuth, used only while `TRADINGCARDAPI_API_KEY` is blank; always needed by the full stack's admin |
+| `TRADINGCARDAPI_SSL_VERIFY`                                                                                     | Required     | `true` unless pointed at a local self-signed API instance                                         |
+| `MIX_APP_URL`                                                                                                   | **Required** | Inlined at build time; a missing value silently breaks nav links (renders `undefined/app`, etc.)  |
+| `MAIL_*`, `MAILGUN_DOMAIN`, `MAILGUN_SECRET`                                                                    | Optional     | See [Local Mail](#local-mail)                                                                     |
+| `BREVO_API_KEY`                                                                                                 | Optional     | Newsletter double opt-in; never MIX\_-prefix (#426)                                               |
+| `PRODUCT_CTA_API_ENABLED`, `PRODUCT_CTA_API_URL`                                                                | Optional     |                                                                                                   |
 
 Three variables `config/blog.php` reads are **deliberately left out** of
 `.env.example`: `BLOG_SOURCE_PATH`, `BLOG_ARTICLE_BASE_TEMPLATE`, and
@@ -432,6 +439,9 @@ Set these in your untracked `.env` and restart the container:
 TRADINGCARDAPI_URL=https://api.tradingcardapi.com
 TRADINGCARDAPI_API_KEY=<the portal API key for that environment>
 ```
+
+`docker compose exec caapp php artisan tradingcardapi:auth-mode` prints which
+credential is in use (`api_key`, or the `oauth2` fallback) without printing it.
 
 Then run the capture inside the app container:
 

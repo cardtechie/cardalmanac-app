@@ -50,7 +50,10 @@ The definitive digital trading card almanac - comprehensive data, interactive ch
     # echo "COMPOSER_TOKEN=<your real github token>" >> .env
 
     # Add Trading Card API credentials (optional for basic browsing)
-    # A read-only portal API key; a tc_test_ key suits local runs
+    # Preferred: a read-only portal API key (a tc_test_ key suits local runs).
+    # Without one, the app falls back to OAuth client credentials
+    # (TRADINGCARDAPI_CLIENT_ID / TRADINGCARDAPI_CLIENT_SECRET).
+    # Always .env, which is untracked; never the tracked .env.local.
     echo "TRADINGCARDAPI_API_KEY=your_api_key" >> .env
     ```
 
