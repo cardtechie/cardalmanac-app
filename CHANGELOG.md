@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.41] - 2026-12-07
+
+### Changed
+
+- **[Issue #524]** Prefer a portal-issued API key for catalog reads, falling back to OAuth client credentials while the key is unset.
+    - Set the `TRADINGCARDAPI_API_KEY` repository secret to switch production to the key; until then the deploy keeps using `TRADINGCARDAPI_CLIENT_ID` and `TRADINGCARDAPI_CLIENT_SECRET`, and the container log names the mode in use.
+
+## [0.2.40] - 2026-11-23
+
+### Changed
+
+- **[Issue #543]** Write a changelog.d fragment on Dependabot PRs instead of labeling them skip-changelog.
+
+### Fixed
+
+- **[Issue #577]** Recover Build Release automatically when a collated version was committed to main but never tagged.
+
+### Security
+
+- **[Issue #555]** Clear the remaining Composer audit advisories on symfony/yaml, symfony/mime, psy/psysh and spatie/schema-org.
+- **[Issue #561]** Stage only the validated new fragment in the Dependabot changelog fragment workflow.
+
+## [0.2.39] - 2026-11-08
+
+### Fixed
+
+- **[Issue #439]** Serve TLS on the nginx IPv6 :443 listener and drop the healthcheck `-4` workaround.
+
 ## [0.2.38] - 2026-10-30
 
 ### Changed
@@ -170,7 +198,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated postcss from 8.4.31 to 8.4.47 (security fix)
 - Resolved 12 npm security vulnerabilities including 3 critical and 1 high severity
 
-[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.38...HEAD
+[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.41...HEAD
+[0.2.41]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.40...0.2.41
+[0.2.40]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.39...0.2.40
+[0.2.39]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.38...0.2.39
 [0.2.38]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.37...0.2.38
 [0.2.37]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.7...0.2.37
 [0.2.7]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.6...0.2.7
