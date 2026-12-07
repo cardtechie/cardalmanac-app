@@ -1,0 +1,2 @@
+- **[Issue #524]** Prefer a portal-issued API key for catalog reads, falling back to OAuth client credentials while the key is unset.
+    - Set the `TRADINGCARDAPI_API_KEY` repository secret to switch production to the key; until then the deploy keeps using `TRADINGCARDAPI_CLIENT_ID` and `TRADINGCARDAPI_CLIENT_SECRET`, and the container log names the mode in use.
