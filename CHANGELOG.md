@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.42] - 2026-12-09
+
+### Changed
+
+- **[Issue #540]** Upgrade the PHP runtime from 8.2.35 to 8.5.12.
+    - OPcache is built into PHP 8.5, so the Dockerfile no longer builds it as an extension.
+    - PHPUnit moves from 11.5 to 13.5, and the full suite now runs on a clean checkout with no .env or built assets.
+
 ## [0.2.41] - 2026-12-07
 
 ### Changed
@@ -198,7 +206,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated postcss from 8.4.31 to 8.4.47 (security fix)
 - Resolved 12 npm security vulnerabilities including 3 critical and 1 high severity
 
-[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.41...HEAD
+[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.42...HEAD
+[0.2.42]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.41...0.2.42
 [0.2.41]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.40...0.2.41
 [0.2.40]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.39...0.2.40
 [0.2.39]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.38...0.2.39
