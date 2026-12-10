@@ -74,9 +74,11 @@ jobs:
           TITLE_PREFIX="Back-merge main into develop ("
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
-          # Print the issue number from the first `Closes #N` line on stdin, if any.
+          # Print the issue number from the LAST `Closes #N` reference on stdin, if
+          # any. Last, not first: when a reused sync PR's issue was closed, the repair
+          # path appends a new `Closes #N`, so the most recent reference is the live one.
           linked_issue() {
-            { grep -oiE 'closes #[0-9]+' | head -n 1 | grep -oE '[0-9]+'; } || true
+            { grep -oiE 'closes #[0-9]+' | tail -n 1 | grep -oE '[0-9]+'; } || true
           }
 
           # Print "OPEN" or "CLOSED" for issue $1, or nothing when it cannot be read.
@@ -122,8 +124,11 @@ jobs:
             else
               ref="develop at $(git rev-parse --short origin/develop)"
             fi
-            gh issue list --label automation --state open --limit 100 --json number,title \
-              | jq -r --arg p "$TITLE_PREFIX" '.[] | select(.title | startswith($p)) | .number' \
+            # Paginate (no fixed cap) so every open back-merge issue is covered, even
+            # after repeated best-effort failures left more than 100 behind. The issues
+            # endpoint also returns PRs, so drop those.
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues?labels=automation&state=open&per_page=100" \
+              | jq -r --arg p "$TITLE_PREFIX" '.[] | select(.pull_request == null) | select(.title | startswith($p)) | .number' \
               | while read -r n; do
                   gh issue close "$n" --comment "develop now contains main (see $ref); closing." \
                     || echo "::warning::Could not close back-merge issue #$n."
