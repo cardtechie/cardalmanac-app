@@ -24,25 +24,42 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Trading Card API Client ID
+    | Trading Card API Key
     |--------------------------------------------------------------------------
     |
-    | The ID of the client used to connect to the API. It is recommended
-    | that you do not add your client ID to the line below. Instead, add
-    | it to your environment file, so it doesn't get checked into your
-    | code repo.
+    | A portal-issued API key (tc_live_... or tc_test_...) used to read the
+    | catalog. It is sent as a bearer token and needs no OAuth round trip.
+    | When it is set it is the preferred credential (see 'auth_type' below).
+    | Add the key to your environment file so it doesn't get checked into
+    | your code repo.
     */
-    'client_id' => env('TRADINGCARDAPI_CLIENT_ID', ''),
+    'api_key' => env('TRADINGCARDAPI_API_KEY', ''),
 
     /*
     |--------------------------------------------------------------------------
-    | Trading Card API Secret
+    | Trading Card API Client ID and Secret (OAuth fallback)
     |--------------------------------------------------------------------------
     |
-    | The secret of the client used to connect to the API .It is recommended
-    | that you do not add your client secret to the line below. Instead, add
-    | it to your environment file, so it doesn't get checked into your
-    | code repo.
+    | OAuth client credentials, used only when no API key is set. They keep
+    | catalog reads working through the move to API keys (#524): a deploy
+    | that has not been given TRADINGCARDAPI_API_KEY yet still authenticates
+    | with the existing client. Keep both in your environment file, never in
+    | your code repo.
     */
+    'client_id' => env('TRADINGCARDAPI_CLIENT_ID', ''),
+
     'client_secret' => env('TRADINGCARDAPI_CLIENT_SECRET', ''),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication Type
+    |--------------------------------------------------------------------------
+    |
+    | Chosen here, never left to the SDK's auto-detection: 'api_key' when
+    | TRADINGCARDAPI_API_KEY is non-empty, otherwise 'oauth2' with the client
+    | credentials above. When the key and the client pair are both set, the
+    | key wins. `php artisan tradingcardapi:auth-mode` prints the mode in use
+    | (never the credential), and the container logs it at start.
+    */
+    'auth_type' => trim((string) env('TRADINGCARDAPI_API_KEY', '')) !== '' ? 'api_key' : 'oauth2',
 ];
