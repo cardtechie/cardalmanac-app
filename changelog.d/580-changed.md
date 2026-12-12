@@ -1,0 +1,1 @@
+- **[PR #580]** Bump terser to 4.8.2.
