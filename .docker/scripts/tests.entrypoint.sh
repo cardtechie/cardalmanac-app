@@ -8,6 +8,17 @@ fi
 
 cd /var/www/app
 
+# .dockerignore keeps storage/framework/* and storage/logs out of the image, so
+# create them before anything boots Laravel. Without storage/framework/views,
+# config/view.php's realpath() resolves to false and every page-rendering test
+# fails with "Please provide a valid cache path" (#540).
+mkdir -p \
+    storage/framework/views \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/testing \
+    storage/logs
+
 # Export an APP_KEY when none was supplied. No key literal is committed to this
 # repository (#430), so CI runs generate an ephemeral one here.
 . /var/www/app/.docker/scripts/ensure-app-key.sh
