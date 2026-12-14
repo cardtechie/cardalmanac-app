@@ -245,8 +245,11 @@ Automatic branch creation based on issue labels:
 
 ### Required
 
-- `TRADINGCARDAPI_CLIENT_ID`: API client ID
-- `TRADINGCARDAPI_CLIENT_SECRET`: API client secret
+- `TRADINGCARDAPI_API_KEY`: portal-issued read-only API key (`tc_live_...`), the preferred credential
+- `TRADINGCARDAPI_CLIENT_ID`, `TRADINGCARDAPI_CLIENT_SECRET`: OAuth client credentials. The app uses them only while
+  `TRADINGCARDAPI_API_KEY` is unset (#524), but the full stack's `admin` service always needs them for write operations,
+  because portal API keys are read-only. Provision the pair even when a key is set. The deploy passes all three; the
+  container logs the auth mode in use at start (`Trading Card API auth mode: ...`)
 
 ### Optional
 

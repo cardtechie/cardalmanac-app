@@ -17,8 +17,10 @@ services:
             # generates an ephemeral one (#502).
             APP_KEY: "${APP_KEY:-}"
             TRADINGCARDAPI_URL: "https://host.docker.internal:8243"
-            TRADINGCARDAPI_CLIENT_ID: "${TRADINGCARDAPI_CLIENT_ID}"
-            TRADINGCARDAPI_CLIENT_SECRET: "${TRADINGCARDAPI_CLIENT_SECRET}"
+            # The key is preferred; the client pair is the OAuth fallback (#524).
+            TRADINGCARDAPI_API_KEY: "${TRADINGCARDAPI_API_KEY:-}"
+            TRADINGCARDAPI_CLIENT_ID: "${TRADINGCARDAPI_CLIENT_ID:-}"
+            TRADINGCARDAPI_CLIENT_SECRET: "${TRADINGCARDAPI_CLIENT_SECRET:-}"
             BREVO_API_KEY: "${BREVO_API_KEY}"
         working_dir: /var/www/app
         volumes:

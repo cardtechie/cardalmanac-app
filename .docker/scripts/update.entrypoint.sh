@@ -44,4 +44,9 @@ cd /var/www/app
 
 php artisan blog:build
 
+# Log which Trading Card API credential is live (api_key, or the oauth2
+# fallback), never the credential itself, so a post-deploy check can read it
+# from the container log (#524). A failure here must not stop the site starting.
+php artisan tradingcardapi:auth-mode || echo "warning: could not report the Trading Card API auth mode"
+
 exec "$@"

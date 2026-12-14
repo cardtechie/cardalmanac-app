@@ -55,6 +55,11 @@ jobs:
       - name: Test changelog commit-back scripts
         run: bash tests/build/commit-changelog-back.test.sh
 
+      # Issue #577: exercise the recovery of a collated version that reached
+      # main without its tag.
+      - name: Test untagged release recovery
+        run: bash tests/build/recover-untagged-release.test.sh
+
       # Issue #595: the version-section gate above is a script, tested here.
       - name: Test version-section gate
         run: bash tests/build/assert-no-version-section.test.sh
