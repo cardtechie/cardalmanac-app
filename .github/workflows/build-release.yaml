@@ -114,6 +114,31 @@ jobs:
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${basic_auth}"
           # Generate Version reads tags, so it must see the one just created.
           git fetch --tags origin
+      # Issue #596: merging release/X.Y.Z to main must release X.Y.Z, not a patch
+      # bump of the latest tag. Resolve the merged branch from the PR whose head
+      # was merged (same-repo heads only), falling back to the merge commit
+      # subject. The text is attacker-influenced, so it reaches the script only
+      # through env:, and only a strict release/X.Y.Z match is exported. No match
+      # leaves RELEASE_BRANCH_VERSION unset and version.sh patch-bumps (hotfix).
+      - name: Resolve merged release branch version
+        env:
+          GH_TOKEN: ${{ secrets.CARDALMANAC_APP_TOKEN }}
+          REPO: ${{ github.repository }}
+          MERGE_SHA: ${{ github.sha }}
+        run: |
+          RELEASE_RE='^release/[0-9]+\.[0-9]+\.[0-9]+$'
+          HEAD_REF=$(gh api "repos/${REPO}/commits/${MERGE_SHA}/pulls" \
+            --jq '[.[] | select(.merged_at != null and .head.repo.full_name == "'"${REPO}"'") | .head.ref][0] // empty' 2>/dev/null || true)
+          if ! printf '%s' "$HEAD_REF" | grep -Eq "$RELEASE_RE"; then
+            SUBJECT=$(git log -1 --format=%s "$MERGE_SHA" 2>/dev/null || true)
+            HEAD_REF=$(printf '%s' "$SUBJECT" | sed -nE 's#^Merge pull request \#[0-9]+ from [^/]+/(release/[0-9]+\.[0-9]+\.[0-9]+)$#\1#p')
+          fi
+          if printf '%s' "$HEAD_REF" | grep -Eq "$RELEASE_RE"; then
+            echo "RELEASE_BRANCH_VERSION=${HEAD_REF#release/}" >> "$GITHUB_ENV"
+            echo "Merged release branch: ${HEAD_REF}"
+          else
+            echo "No release branch merge detected; patch bump applies."
+          fi
       - name: Generate Version
         id: version
         run: |

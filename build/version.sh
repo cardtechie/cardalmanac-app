@@ -136,6 +136,23 @@ get_short_sha() {
     git rev-parse --short HEAD
 }
 
+# Version of the release/X.Y.Z branch that was merged to main, if any (issue #596).
+# CI resolves it from the merge commit and exports RELEASE_BRANCH_VERSION. The
+# value ends up in a tag name, so only a strict X.Y.Z (with an optional
+# release/ prefix) is accepted; anything else is warned about and ignored.
+get_release_branch_version() {
+    local raw="${RELEASE_BRANCH_VERSION:-}"
+    if [[ -z "$raw" ]]; then
+        return 0
+    fi
+    local candidate="${raw#release/}"
+    if [[ $candidate =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "$candidate"
+    else
+        log_warn "Ignoring malformed RELEASE_BRANCH_VERSION"
+    fi
+}
+
 # Version parsing and manipulation
 parse_version() {
     local version="$1"
@@ -234,10 +251,21 @@ calculate_version_for_branch() {
                     # On exact tag
                     echo "$latest_tag"
                 else
-                    # Ahead of tag on main - this shouldn't happen in normal workflow
-                    # but if it does, increment patch
-                    local next_patch=$(increment_version "$latest_tag" "patch")
-                    echo "$next_patch"
+                    # Ahead of tag on main. A merged release/X.Y.Z branch names its
+                    # own version (issue #596); any other merge (a hotfix) patch-bumps.
+                    # Use it only when it is strictly above the latest tag and not
+                    # already tagged, so a rerun after tagging never re-emits it.
+                    local release_version
+                    release_version=$(get_release_branch_version)
+                    if [[ -n "$release_version" ]] \
+                        && [[ "$release_version" != "$latest_tag" ]] \
+                        && [[ "$(printf '%s\n%s\n' "$latest_tag" "$release_version" | sort -V | tail -n1)" == "$release_version" ]] \
+                        && [[ -z "$(git tag -l "$release_version")" ]]; then
+                        echo "$release_version"
+                    else
+                        local next_patch=$(increment_version "$latest_tag" "patch")
+                        echo "$next_patch"
+                    fi
                 fi
             else
                 # No tags yet, start with default
