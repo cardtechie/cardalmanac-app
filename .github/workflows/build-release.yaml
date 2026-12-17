@@ -131,7 +131,10 @@ jobs:
             --jq '[.[] | select(.merged_at != null and .head.repo.full_name == "'"${REPO}"'") | .head.ref][0] // empty' 2>/dev/null || true)
           if ! printf '%s' "$HEAD_REF" | grep -Eq "$RELEASE_RE"; then
             SUBJECT=$(git log -1 --format=%s "$MERGE_SHA" 2>/dev/null || true)
-            HEAD_REF=$(printf '%s' "$SUBJECT" | sed -nE 's#^Merge pull request \#[0-9]+ from [^/]+/(release/[0-9]+\.[0-9]+\.[0-9]+)$#\1#p')
+            # Same-repository only: a fork head named release/X.Y.Z produces the
+            # same subject shape, so the owner must be this repository's owner.
+            REPO_OWNER="${REPO%%/*}"
+            HEAD_REF=$(printf '%s' "$SUBJECT" | sed -nE "s#^Merge pull request \#[0-9]+ from ${REPO_OWNER}/(release/[0-9]+\.[0-9]+\.[0-9]+)\$#\1#p")
           fi
           if printf '%s' "$HEAD_REF" | grep -Eq "$RELEASE_RE"; then
             echo "RELEASE_BRANCH_VERSION=${HEAD_REF#release/}" >> "$GITHUB_ENV"
