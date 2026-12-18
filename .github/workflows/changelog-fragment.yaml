@@ -74,6 +74,11 @@ jobs:
       - name: Test Dependabot fragment staging
         run: bash tests/build/stage-dependabot-fragment.test.sh
 
+      # Issue #596: version.sh must release a merged release/X.Y.Z branch's
+      # version, and still patch-bump any other merge.
+      - name: Test version script
+        run: bash tests/build/version.test.sh
+
       - name: Assert PR adds a changelog.d/ fragment
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
         env:
