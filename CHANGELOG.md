@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
+### Security
+
+- **[Issue #606]** Update guzzlehttp/guzzle and guzzlehttp/psr7 to clear their composer audit advisories.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added
@@ -241,7 +247,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated postcss from 8.4.31 to 8.4.47 (security fix)
 - Resolved 12 npm security vulnerabilities including 3 critical and 1 high severity
 
-[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.3.1...HEAD
+[0.3.1]: https://github.com/cardtechie/cardalmanac-app/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.42...0.3.0
 [0.2.42]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.41...0.2.42
 [0.2.41]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.40...0.2.41

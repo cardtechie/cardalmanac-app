@@ -1,1 +1,0 @@
-- **[Issue #606]** Update guzzlehttp/guzzle and guzzlehttp/psr7 to clear their composer audit advisories.
