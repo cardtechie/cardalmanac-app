@@ -1,1 +1,0 @@
-- **[Issue #587]** Document the OAuth client-credentials fallback when `TRADINGCARDAPI_API_KEY` is unset.

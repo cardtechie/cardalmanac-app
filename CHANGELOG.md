@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- **[Issue #370]** Add a config-driven Trading Card API call-to-action to the set detail and set checklist pages.
+    - The CTA is opt-out per environment via `PRODUCT_CTA_API_ENABLED`; the MCP call-to-action is deliberately excluded and ships separately in #409.
+- **[Issue #372]** Add an Issue Creation section to `.claude/CLAUDE.md` directing Claude to create GitHub issues with the `create_cross_repo_issues` MCP tool instead of `gh issue create`.
+- **[Issue #391]** Adopt per-PR changelog fragments in `changelog.d/`, with a CI gate and release-time collation, so concurrent PRs no longer conflict on `CHANGELOG.md`.
+    - Non-trivial PRs must now add a `changelog.d/<issue>-<type>.md` fragment or carry the `skip-changelog` label.
+- **[Issue #47]** Report the running application's version via a new `/health` endpoint and the site footer, stamped into the image at build time.
+    - The version is baked into the image as a `VERSION` file; set `APP_VERSION` in the container environment to override it.
+
+### Changed
+
+- **[Issue #456]** Open a tracked issue for each back-merge sync PR and close it once develop contains main.
+- **[Issue #571]** Push the stable-to-develop back-merge as the cardtechie-ops-bot App instead of a personal PAT.
+- **[Issue #584]** Read the CardTechie bot App id from the `CARDTECHIE_BOT_APP_ID` org variable instead of a secret.
+- **[Issue #587]** Document the OAuth client-credentials fallback when `TRADINGCARDAPI_API_KEY` is unset.
+- **[Issue #593]** Merge main into release/0.3.0 so the release track carries the PHP 8.5.12 upgrade and the portal API key change.
+- **[Issue #6]** Finish the multi-stage Docker build so the production image ships only what runs — no compilers, `-dev` headers, Node, Composer, Xdebug, `node_modules`, or dev Composer dependencies — and move the Composer token to a BuildKit secret so it no longer appears in `docker history`.
+    - Consumers must now name a build stage: CI tests and local development build `--target dev`, the release build ships `--target runtime`, and `COMPOSER_TOKEN` is passed as a build secret rather than `--build-arg`.
+
+### Fixed
+
+- **[Issue #595]** Let main-into-release back-merges pass the changelog version-section gate when the added sections already exist on main.
+- **[Issue #596]** Release the merged release/X.Y.Z branch version instead of a patch bump.
+
+### Security
+
+- **[Issue #539]** Pin develop's base image to PHP 8.2.35 and disable session upload progress to carry the PHP2Shell fix over from main.
+- **[Issue #560]** Reject a symlinked fragments directory in the changelog collation scripts.
+- **[Issue #561]** Stage only the validated new fragment in the Dependabot changelog fragment workflow.
+- **[Issue #563]** Update symfony/http-foundation, http-kernel, routing and filesystem to clear composer audit advisories.
+- **[Issue #568]** Clear the Composer audit advisory on laravel/framework (CVE-2026-128083).
+
 ## [0.2.42] - 2026-12-09
 
 ### Changed
@@ -206,7 +241,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated postcss from 8.4.31 to 8.4.47 (security fix)
 - Resolved 12 npm security vulnerabilities including 3 critical and 1 high severity
 
-[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.42...HEAD
+[Unreleased]: https://github.com/cardtechie/cardalmanac-app/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.42...0.3.0
 [0.2.42]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.41...0.2.42
 [0.2.41]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.40...0.2.41
 [0.2.40]: https://github.com/cardtechie/cardalmanac-app/compare/0.2.39...0.2.40

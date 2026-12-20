@@ -1,1 +1,0 @@
-- **[Issue #596]** Release the merged release/X.Y.Z branch version instead of a patch bump.

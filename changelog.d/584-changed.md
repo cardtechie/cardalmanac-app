@@ -1,1 +1,0 @@
-- **[Issue #584]** Read the CardTechie bot App id from the `CARDTECHIE_BOT_APP_ID` org variable instead of a secret.
