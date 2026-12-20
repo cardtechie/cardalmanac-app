@@ -37,26 +37,17 @@ jobs:
       # never reaches this gate; the back-merge sync PR legitimately carries
       # CI-written sections and is exempted by its head ref, but only when that
       # head lives in THIS repository (a fork can reuse the branch name).
+      # Issue #595: a hand-opened back-merge (main into release/*) carries the
+      # same CI-written sections, so build/assert-no-version-section.sh exempts
+      # any heading whose version already exists in origin/main's CHANGELOG.md
+      # and still fails on a heading main does not have. It fails closed when
+      # origin/main cannot be read (fetch-depth: 0 above makes it available).
       - name: Assert PR adds no hand-written version section
         if: github.event.pull_request.head.ref != 'auto/sync-main-to-develop' || github.event.pull_request.head.repo.full_name != github.repository
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          added=$(git diff "${BASE_SHA}...${HEAD_SHA}" -- CHANGELOG.md \
-            | grep -E '^\+ {0,3}##[[:space:]]+\[[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?\]' \
-            || true)
-          if [ -n "${added}" ]; then
-            echo "::error::This PR adds a versioned section to CHANGELOG.md:"
-            echo "${added}"
-            echo ""
-            echo "Version sections are written by Build Release after the merge to"
-            echo "main. Record the change as a changelog.d/<issue>-<type>.md fragment"
-            echo "instead."
-            exit 1
-          fi
-          echo "::notice::No hand-written version section in CHANGELOG.md."
+        run: bash build/assert-no-version-section.sh
 
       # Issue #542: exercise the release-time collation and commit-back
       # scripts on every PR, so a broken script fails here rather than in
@@ -69,6 +60,10 @@ jobs:
       - name: Test untagged release recovery
         run: bash tests/build/recover-untagged-release.test.sh
 
+      # Issue #595: the version-section gate above is a script, tested here.
+      - name: Test version-section gate
+        run: bash tests/build/assert-no-version-section.test.sh
+
       # Issue #543: the Dependabot fragment writer runs in a privileged
       # pull_request_target workflow, so its input validation is tested here.
       - name: Test Dependabot fragment writer
@@ -78,6 +73,11 @@ jobs:
       # so the script that decides what gets staged is tested here too.
       - name: Test Dependabot fragment staging
         run: bash tests/build/stage-dependabot-fragment.test.sh
+
+      # Issue #596: version.sh must release a merged release/X.Y.Z branch's
+      # version, and still patch-bump any other merge.
+      - name: Test version script
+        run: bash tests/build/version.test.sh
 
       - name: Assert PR adds a changelog.d/ fragment
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}

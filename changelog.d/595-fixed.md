@@ -1,0 +1,1 @@
+- **[Issue #595]** Let main-into-release back-merges pass the changelog version-section gate when the added sections already exist on main.

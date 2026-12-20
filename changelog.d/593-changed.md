@@ -1,0 +1,1 @@
+- **[Issue #593]** Merge main into release/0.3.0 so the release track carries the PHP 8.5.12 upgrade and the portal API key change.

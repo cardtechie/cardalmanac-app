@@ -400,19 +400,20 @@ To change a `MAIL_*` value, edit your root `.env` -- not the compose file. See
 The full set of variables `.env.example` groups and documents, alongside their
 requirement level:
 
-| Variable(s)                                                                                                     | Required?    | Notes                                                                                             |
-| --------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------- |
-| `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`                                                        | Required     | See [Application Keys](#application-keys) for `APP_KEY`                                           |
-| `LOG_CHANNEL`, `LOG_DEPRECATIONS_CHANNEL`, `LOG_LEVEL`                                                          | Required     |                                                                                                   |
-| `DB_*`                                                                                                          | Required     |                                                                                                   |
-| `BROADCAST_DRIVER`, `CACHE_DRIVER`, `FILESYSTEM_DISK`, `QUEUE_CONNECTION`, `SESSION_DRIVER`, `SESSION_LIFETIME` | Required     | Driver selection, not credentials                                                                 |
-| `TRADINGCARDAPI_URL`, `TRADINGCARDAPI_API_KEY`                                                                  | **Required** | No card data without a credential: the key, or the client pair below while the key is blank       |
-| `TRADINGCARDAPI_CLIENT_ID`, `TRADINGCARDAPI_CLIENT_SECRET`                                                      | Fallback     | OAuth, used only while `TRADINGCARDAPI_API_KEY` is blank; always needed by the full stack's admin |
-| `TRADINGCARDAPI_SSL_VERIFY`                                                                                     | Required     | `true` unless pointed at a local self-signed API instance                                         |
-| `MIX_APP_URL`                                                                                                   | **Required** | Inlined at build time; a missing value silently breaks nav links (renders `undefined/app`, etc.)  |
-| `MAIL_*`, `MAILGUN_DOMAIN`, `MAILGUN_SECRET`                                                                    | Optional     | See [Local Mail](#local-mail)                                                                     |
-| `BREVO_API_KEY`                                                                                                 | Optional     | Newsletter double opt-in; never MIX\_-prefix (#426)                                               |
-| `PRODUCT_CTA_API_ENABLED`, `PRODUCT_CTA_API_URL`                                                                | Optional     |                                                                                                   |
+| Variable(s)                                                                                                     | Required?                   | Notes                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`                                                        | Required                    | See [Application Keys](#application-keys) for `APP_KEY`                                                    |
+| `LOG_CHANNEL`, `LOG_DEPRECATIONS_CHANNEL`, `LOG_LEVEL`                                                          | Required                    |                                                                                                            |
+| `DB_*`                                                                                                          | Required                    |                                                                                                            |
+| `BROADCAST_DRIVER`, `CACHE_DRIVER`, `FILESYSTEM_DISK`, `QUEUE_CONNECTION`, `SESSION_DRIVER`, `SESSION_LIFETIME` | Required                    | Driver selection, not credentials                                                                          |
+| `TRADINGCARDAPI_URL`                                                                                            | **Required**                | No card data without it                                                                                    |
+| `TRADINGCARDAPI_API_KEY`                                                                                        | **One credential required** | Preferred. While blank, the app uses the client pair below                                                 |
+| `TRADINGCARDAPI_CLIENT_ID`, `TRADINGCARDAPI_CLIENT_SECRET`                                                      | **One credential required** | OAuth fallback, used only while `TRADINGCARDAPI_API_KEY` is blank; always needed by the full stack's admin |
+| `TRADINGCARDAPI_SSL_VERIFY`                                                                                     | Required                    | `true` unless pointed at a local self-signed API instance                                                  |
+| `MIX_APP_URL`                                                                                                   | **Required**                | Inlined at build time; a missing value silently breaks nav links (renders `undefined/app`, etc.)           |
+| `MAIL_*`, `MAILGUN_DOMAIN`, `MAILGUN_SECRET`                                                                    | Optional                    | See [Local Mail](#local-mail)                                                                              |
+| `BREVO_API_KEY`                                                                                                 | Optional                    | Newsletter double opt-in; never MIX\_-prefix (#426)                                                        |
+| `PRODUCT_CTA_API_ENABLED`, `PRODUCT_CTA_API_URL`                                                                | Optional                    |                                                                                                            |
 
 Three variables `config/blog.php` reads are **deliberately left out** of
 `.env.example`: `BLOG_SOURCE_PATH`, `BLOG_ARTICLE_BASE_TEMPLATE`, and
@@ -496,7 +497,9 @@ Notes:
 If the minimal environment can't connect to the external API:
 
 1. Ensure the external API is running at `host.docker.internal:8243`
-2. Check your `.env` file has a valid `TRADINGCARDAPI_API_KEY`
+2. Check your `.env` file has a valid credential: `TRADINGCARDAPI_API_KEY`, or, while that is blank, a valid
+   `TRADINGCARDAPI_CLIENT_ID` and `TRADINGCARDAPI_CLIENT_SECRET` pair.
+   `docker compose exec caapp php artisan tradingcardapi:auth-mode` shows which one the app is using
 3. Verify firewall settings allow Docker to access host network
 
 ### Full Stack Issues

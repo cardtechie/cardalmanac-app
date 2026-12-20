@@ -53,7 +53,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
-          app-id: ${{ secrets.CARDTECHIE_BOT }}
+          app-id: ${{ vars.CARDTECHIE_BOT_APP_ID }}
           private-key: ${{ secrets.CARDTECHIE_BOT_PRIVATE_KEY }}
           # Least privilege, scoped to this repository only.
           permission-contents: write
@@ -114,6 +114,76 @@ jobs:
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${basic_auth}"
           # Generate Version reads tags, so it must see the one just created.
           git fetch --tags origin
+      # Issue #596: merging release/X.Y.Z to main must release X.Y.Z, not a patch
+      # bump of the latest tag. Resolve the merged branch from the PR whose head
+      # was merged (same-repo heads only, and only the PR whose merge commit is
+      # the commit being looked up, since the endpoint also lists every other PR
+      # that contains the commit), falling back to the merge commit subject. The
+      # checkout above reads the current main tip, which can be newer than this
+      # push's SHA when the run was queued, and version.sh calculates against
+      # that tip. So the lookup covers the event commit and every first-parent
+      # commit that landed after it, up to the checked-out tip. Otherwise a
+      # queued hotfix event would patch-bump and publish a newer release merge
+      # as a patch release. It fails closed twice: when the API lookup cannot be
+      # completed and the subject is not a release merge (a hotfix claim needs a
+      # verified "no"), and when the range holds more than one release branch,
+      # because one run publishes one version and collation would swallow the
+      # lower release's fragments. The
+      # text is attacker-influenced, so it reaches the script only through
+      # env:, and only a strict release/X.Y.Z match is exported. No match
+      # leaves RELEASE_BRANCH_VERSION unset and version.sh patch-bumps (hotfix).
+      - name: Resolve merged release branch version
+        env:
+          GH_TOKEN: ${{ secrets.CARDALMANAC_APP_TOKEN }}
+          REPO: ${{ github.repository }}
+          MERGE_SHA: ${{ github.sha }}
+        run: |
+          RELEASE_RE='^release/[0-9]+\.[0-9]+\.[0-9]+$'
+          # Same-repository only: a fork head named release/X.Y.Z produces the
+          # same subject shape, so the owner must be this repository's owner.
+          REPO_OWNER="${REPO%%/*}"
+          CANDIDATES=$({ printf '%s\n' "$MERGE_SHA"; git rev-list --first-parent "${MERGE_SHA}..HEAD" 2>/dev/null || true; })
+          FOUND_VERSIONS=""
+          for SHA in $CANDIDATES; do
+            # Tell a failed lookup apart from an empty answer. An empty answer
+            # from a successful call means this commit was not a release merge;
+            # a failed call (rate limit, outage) proves nothing, so it must not
+            # read as "no release branch" and silently patch-bump.
+            LOOKUP_OK=0
+            HEAD_REF=""
+            for ATTEMPT in 1 2 3; do
+              if HEAD_REF=$(gh api "repos/${REPO}/commits/${SHA}/pulls" \
+                --jq '[.[] | select(.merged_at != null and .merge_commit_sha == "'"${SHA}"'" and .head.repo.full_name == "'"${REPO}"'") | .head.ref][0] // empty' 2>/dev/null); then
+                LOOKUP_OK=1
+                break
+              fi
+              HEAD_REF=""
+              sleep $((ATTEMPT * 3))
+            done
+            if ! printf '%s' "$HEAD_REF" | grep -Eq "$RELEASE_RE"; then
+              SUBJECT=$(git log -1 --format=%s "$SHA" 2>/dev/null || true)
+              HEAD_REF=$(printf '%s' "$SUBJECT" | sed -nE "s#^Merge pull request \#[0-9]+ from ${REPO_OWNER}/(release/[0-9]+\.[0-9]+\.[0-9]+)\$#\1#p")
+            fi
+            if printf '%s' "$HEAD_REF" | grep -Eq "$RELEASE_RE"; then
+              FOUND_VERSIONS=$(printf '%s\n%s\n' "$FOUND_VERSIONS" "${HEAD_REF#release/}")
+            elif [ "$LOOKUP_OK" != 1 ]; then
+              echo "::error::Could not look up the pull request for ${SHA} after 3 attempts and its subject is not a release merge. Refusing to patch-bump on an unverified lookup; re-run this job."
+              exit 1
+            fi
+          done
+          DISTINCT=$(printf '%s\n' "$FOUND_VERSIONS" | sed '/^$/d' | sort -uV)
+          COUNT=$(printf '%s' "$DISTINCT" | grep -c . || true)
+          if [ "$COUNT" -gt 1 ]; then
+            echo "::error::Several release branches merged before this run started: $(printf '%s' "$DISTINCT" | tr '\n' ' '). One run publishes one version, and collation would fold the lower releases' fragments into the highest, skipping them. Release them one at a time: run the lower release by hand, then re-run this job."
+            exit 1
+          fi
+          BEST="$DISTINCT"
+          if [ -n "$BEST" ]; then
+            echo "RELEASE_BRANCH_VERSION=${BEST}" >> "$GITHUB_ENV"
+            echo "Merged release branch: release/${BEST}"
+          else
+            echo "No release branch merge detected; patch bump applies."
+          fi
       - name: Generate Version
         id: version
         run: |
@@ -172,6 +242,10 @@ jobs:
           builder: ${{ steps.buildx.outputs.name }}
           tags: "picklewagon/${{ env.SERVICE_NAME }}:${{ env.VERSION }}"
           push: true
+          # Named explicitly rather than relying on `runtime` being the last
+          # stage, so a later reorder of the Dockerfile cannot silently start
+          # shipping the fat dev image.
+          target: runtime
           build-args: |
             VERSION=${{ env.VERSION }}
           # Passed as a BuildKit secret, not a build-arg: `docker history`
